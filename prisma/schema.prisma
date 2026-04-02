@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  clerkId              String                @unique
+  username             String                @unique
+  email                String                @unique
+  bio                  String?
+  avatarUrl            String?
+  isVerified           Boolean               @default(false)
+  canMonetize          Boolean               @default(false)
+  country              String?
+  createdAt            DateTime              @default(now())
+
+  posts                Post[]
+  followers            Follow[]              @relation("followers")
+  following            Follow[]              @relation("following")
+  subscriptions        Subscription[]        @relation("subscriptions")
+  subscribers          Subscription[]        @relation("subscribers")
+  savedPosts           SavedPost[]
+  verificationRequests VerificationRequest[]
+}
+
+model Post {
+  id            String     @id @default(cuid())
+  authorId      String
+  author        User       @relation(fields: [authorId], references: [id])
+  title         String
+  description   String
+  content       String?
+  ingredients   Json?
+  steps         Json?
+  cookingTime   Int?
+  servings      Int?
+  isPremium     Boolean    @default(false)
+  status        PostStatus @default(DRAFT)
+  coverImageUrl String?
+  tags          String[]
+  viewCount     Int        @default(0)
+  createdAt     DateTime   @default(now())
+
+  savedBy SavedPost[]
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("followers", fields: [followerId], references: [id])
+  following User @relation("following", fields: [followingId], references: [id])
+
+  @@unique([followerId, followingId])
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  subscriberId     String
+  creatorId        String
+  status           SubscriptionStatus
+  pricePerMonth    Int
+  paymentProvider  PaymentProvider
+  razorpaySubId    String?
+  stripeSubId      String?
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+
+  subscriber User @relation("subscriptions", fields: [subscriberId], references: [id])
+  creator    User @relation("subscribers", fields: [creatorId], references: [id])
+}
+
+model SavedPost {
+  id        String   @id @default(cuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  post Post @relation(fields: [postId], references: [id])
+
+  @@unique([userId, postId])
+}
+
+model VerificationRequest {
+  id         String             @id @default(cuid())
+  userId     String
+  status     VerificationStatus @default(PENDING)
+  note       String?
+  reviewedBy String?
+  createdAt  DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
