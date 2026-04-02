@@ -11,6 +11,7 @@
 ## In Progress
 
 - align implementation priorities with the actual MVP product scope
+- auth and identity foundation with Clerk-backed local user bootstrap
 
 ## Next
 

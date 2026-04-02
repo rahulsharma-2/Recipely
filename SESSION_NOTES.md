@@ -10,6 +10,7 @@
 - build and lint were verified successfully
 - repository hygiene docs were added
 - product direction was clarified significantly during this session
+- auth work has started with Clerk-backed local user bootstrap
 
 ## Product Clarification Captured
 
@@ -45,6 +46,7 @@ When a future session begins:
 3. read `TASKS.md`
 4. inspect current backend placeholders
 5. start implementing MVP features in this order:
+   - finish auth/identity foundation
    - publishing/discovery completion
    - follow system
    - verification flow
