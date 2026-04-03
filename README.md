@@ -24,28 +24,20 @@ Built with **Node.js**, **Hono**, **TypeScript**, **Prisma + PostgreSQL**, **Red
 backend/
   prisma/
     schema.prisma
+    migrations/
   src/
-    index.ts          # Hono app entrypoint, middleware, routing
-    routes/
-      recipes.ts
-      users.ts
-      subscriptions.ts
-      ai.ts
-      upload.ts
-      admin.ts
-    middleware/
-      auth.ts         # (planned) Clerk auth helpers
-      rateLimit.ts    # (planned) rate limiting
-    lib/
-      prisma.ts       # (planned) Prisma singleton
-      redis.ts        # (planned) Redis client
-      bullmq.ts       # (planned) BullMQ queues
-      s3.ts           # (planned) S3 client
-      openai.ts       # (planned) OpenAI client
+    index.ts
+    app.ts
+    config/
+    routes/           (post, user, subscription, ai, upload, admin)
+    controllers/
+    services/
+    repositories/
+    middleware/       (auth, rateLimit, error)
+    lib/              (prisma, redis, bullmq, s3, openai, resend, sentry)
     validators/
-      recipe.ts       # (planned) Zod schemas
-      user.ts         # (planned)
-      subscription.ts # (planned)
+    jobs/
+    types/
   .env.example
   package.json
   tsconfig.json
@@ -84,13 +76,13 @@ npm install
 Generate the Prisma client:
 
 ```bash
-npm run prisma:generate
+npm run db:generate
 ```
 
-Apply database migrations (once you define them):
+Apply database migrations:
 
 ```bash
-npm run prisma:migrate
+npm run db:migrate
 ```
 
 ## Development
@@ -100,6 +92,12 @@ Run the development server:
 ```bash
 cd backend
 npm run dev
+```
+
+Lint:
+
+```bash
+npm run lint
 ```
 
 The API will be available at:
